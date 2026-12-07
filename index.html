@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Крендель, у нас проблемы 💗</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ background:linear-gradient(145deg,#ffe4ef,#fff0f5,#fbd1e3);
+ font-family:Arial,sans-serif;color:#713d55;
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;text-align:center;
+}
+.card{
+ background:#fff9fc;border:2px solid white;
+ border-radius:30px;padding:30px 22px;
+ width:100%;max-width:390px;
+ box-shadow:0 12px 35px #d98eae55;
+}
+.bow{font-size:45px}
+h1{font-size:27px;color:#d65d91}
+p{font-size:17px;line-height:1.6}
+button{
+ width:100%;padding:16px;margin-top:12px;
+ border:0;border-radius:18px;
+ background:#f5a9c8;color:#713d55;
+ font-size:16px;font-weight:bold;
+ cursor:pointer;
+}
+button:hover{background:#ed8eb5}
+.secondary{background:#ffe0ec}
+input{
+ width:100%;padding:14px;margin-top:12px;
+ border:2px solid #f5b4cf;border-radius:14px;
+ font-size:16px;color:#713d55;
+}
+.small{font-size:13px;color:#b77996}
+</style>
+</head>
+<body>
+<div class="card" id="game">
+ <div class="bow">🎀</div>
+ <h1>Крендель, у нас проблемы...</h1>
+ <p>Ты попал в небольшую ловушку.<br>
+ Не волнуйся, пока ничего страшного.</p>
+ <p>Тебе предстоит пройти несколько испытаний.</p>
+ <button onclick="start()">Начать приключение 💗</button>
+ <p class="small">Секретная операция № 027</p>
+</div>
+
+<script>
+let step=0;
+
+const questions=[
+{
+ title:"Уровень 1. Допрос 🕵️",
+ text:"Как думаешь, зачем тебя сюда заманили?",
+ answers:["Хочешь денег? 💸","Что-то натворила? 😳","Соскучилась? 👀"],
+ response:"Самоуверенность — это хорошо. Продолжаем!"
+},
+{
+ title:"Уровень 2. Проверка характера",
+ text:"Насколько ты готов к спонтанным решениям?",
+ answers:["Я за любой кипиш 😎","Зависит от предложения","Мне уже страшно 😂"],
+ response:"Ответ принят. Отступать уже поздно!"
+},
+{
+ title:"Уровень 3. Важный вопрос",
+ text:"Что лучше всего подходит для идеального вечера?",
+ answers:["Вкусная еда 🍕","Прогулка 🌙","Хорошая компания ❤️"],
+ response:"Интересно... Кажется, у нас похожие планы!"
+}
+];
+
+function show(title,text,buttons){
+ document.getElementById("game").innerHTML=
+ `<div class="bow">💗</div><h1>${title}</h1>
+ <p>${text}</p>`+
+ buttons.map((b,i)=>`<button onclick="${b.action}">${b.label}</button>`).join("");
+}
+
+function start(){
+ step=0;question();
+}
+
+function question(){
+ let q=questions[step];
+ show(q.title,q.text,q.answers.map((a)=>({
+ label:a,action:"answer()"
+ })));
+}
+
+function answer(){
+ let q=questions[step];
+ step++;
+ if(step<questions.length){
+ show("Отлично! 💌",q.response,[{
+ label:"Продолжить",action:"question()"
+ }]);
+ }else{
+ show("Последнее испытание 🎀",
+ "Крендель, ты почти у цели. Но впереди самый важный вопрос.",[
+ {label:"Я готов!",action:"finalQuestion()"}
+ ]);
+ }
+}
+
+function finalQuestion(){
+ show("Крендель... ❤️",
+ "Пойдёшь со мной на свидание?",[
+ {label:"ДА ❤️",action:"calendar()"},
+ {label:"КОНЕЧНО!",action:"calendar()"}
+ ]);
+}
+
+function calendar(){
+ document.getElementById("game").innerHTML=`
+ <div class="bow">🌷</div>
+ <h1>Выбирай дату!</h1>
+ <p>Теперь ты сам решаешь, когда состоится наше маленькое приключение.</p>
+ <label>📅 Дата свидания</label>
+ <input type="date" id="date">
+ <label>⏰ Время свидания</label>
+ <input type="time" id="time">
+ <button onclick="confirmDate()">Подтвердить свидание ❤️</button>
+ <p class="small">Отменить нельзя. Шучу. Наверное 😂</p>`;
+ document.getElementById("date").min=
+ new Date().toISOString().split("T")[0];
+}
+
+function confirmDate(){
+ let date=document.getElementById("date").value;
+ let time=document.getElementById("time").value;
+ if(!date||!time){
+ alert("Крендель, выбери дату и время! ❤️");return;
+ }
+ let message=`Крендель выбрал свидание! 💗 Дата: ${date}. Время: ${time}.`;
+ localStorage.setItem("date",date);
+ localStorage.setItem("time",time);
+ document.getElementById("game").innerHTML=`
+ <div class="bow">💐</div>
+ <h1>УРААА!</h1>
+ <p>Свидание официально запланировано!</p>
+ <h2>${date}</h2>
+ <h2>${time}</h2>
+ <p>Крендель, теперь пути назад нет 😂❤️</p>
+ <button onclick="share()">Отправить подтверждение 💌</button>`;
+ window.inviteMessage=message;
+}
+
+function share(){
+ let url="https://t.me/share/url?url="+
+ encodeURIComponent("https://t.me/musikinvitebot")+
+ "&text="+encodeURIComponent(window.inviteMessage);
+ window.open(url,"_blank");
+}
+</script>
+</body>
+</html>
